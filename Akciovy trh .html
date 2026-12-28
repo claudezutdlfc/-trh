@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filipov trh</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f6;--fg:#142033;--line:#b9c5d4;--on:#1f4fd1;--onfg:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1a2b;--fg:#e6edf7;--line:#34465f;--on:#7fa4ff;--onfg:#0f1a2b}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display:flex;flex-direction:column;padding:12px;box-sizing:border-box;gap:10px}
+h1{margin:0;font-size:1.5rem}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--fg);cursor:pointer}
+button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onfg)}
+#graf{flex:1;min-height:420px}
+#graf iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<h1>Filipov trh</h1>
+<nav id="nav" aria-label="Výber grafu"></nav>
+<div id="graf"></div>
+<script>
+const trhy = {
+  "Nvidia": "NASDAQ:NVDA",
+  "S&P 500": "FOREXCOM:SPXUSD",
+  "Nasdaq 100": "FOREXCOM:NSXUSD",
+  "Apple": "NASDAQ:AAPL",
+  "Microsoft": "NASDAQ:MSFT",
+  "Bitcoin": "BITSTAMP:BTCUSD"
+};
+const nav = document.getElementById("nav");
+const graf = document.getElementById("graf");
+const tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function ukaz(nazov) {
+  const q = new URLSearchParams({symbol: trhy[nazov], interval: "D", theme: tema, locale: "en", timezone: "Europe/Bratislava"});
+  const f = document.createElement("iframe");
+  f.title = "Graf " + nazov;
+  f.src = "https://s.tradingview.com/widgetembed/?" + q;
+  graf.replaceChildren(f);
+  for (const b of nav.children) b.setAttribute("aria-pressed", b.textContent === nazov);
+}
+for (const nazov of Object.keys(trhy)) {
+  const b = document.createElement("button");
+  b.textContent = nazov;
+  b.onclick = () => ukaz(nazov);
+  nav.append(b);
+}
+ukaz("Nvidia");
+</script>
+</body>
+</html>
